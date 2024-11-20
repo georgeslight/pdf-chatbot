@@ -14,7 +14,6 @@ build_backend_image:
     - ubuntu-runner
   script:
     - cd backend
-    script:
     - docker build -t backend:$CI_PIPELINE_ID -f backend/Dockerfile .
 
 build_frontend_image:
