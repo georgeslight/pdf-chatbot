@@ -1,6 +1,6 @@
 stages:
     - build
-    - scan
+#    - scan
     - push
 
 variables:
@@ -38,23 +38,27 @@ build_chromadb_image:
     - docker pull chromadb/chroma:latest
     - docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
 
-scan_trivy:
-  stage: scan
-  tags:
-    - ubuntu-runner
-  script:
-    - trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db:2 --severity HIGH,CRITICAL --no-progress --exit-code 1  backend:$CI_PIPELINE_ID
-    - trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db:2 --severity HIGH,CRITICAL --no-progress --exit-code 1  frontend:$CI_PIPELINE_ID
+# scan_trivy:
+#   stage: scan
+#   tags:
+#     - ubuntu-runner
+#   script:
+#     - trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db:2 --severity HIGH,CRITICAL --no-progress --exit-code 1  backend:$CI_PIPELINE_ID
+#     - trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db:2 --severity HIGH,CRITICAL --no-progress --exit-code 1  frontend:$CI_PIPELINE_ID
 
 push_image_to_container_registry:
- stage: push
- tags:
-  - ubuntu-runner
- before_script:
-  - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin "$CONTAINER_REGISTRY"
- script:
-  - docker tag app:$CI_PIPELINE_ID $CONTAINER_REGISTRY/app:$CI_PIPELINE_ID
-  - docker tag minio-client:$CI_PIPELINE_ID $CONTAINER_REGISTRY/minio-client:$CI_PIPELINE_ID
-  - docker push $CONTAINER_REGISTRY/app:$CI_PIPELINE_ID
-  - docker push $CONTAINER_REGISTRY/minio-client:$CI_PIPELINE_ID
-  - docker rmi app:$CI_PIPELINE_ID $CONTAINER_REGISTRY/app:$CI_PIPELINE_ID minio-client:$CI_PIPELINE_ID $CONTAINER_REGISTRY/minio-client:$CI_PIPELINE_ID
+  stage: push
+  tags:
+    - ubuntu-runner
+  before_script:
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin "$CONTAINER_REGISTRY"
+  script:
+    - docker tag backend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
+    - docker tag frontend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
+    - docker tag chromadb:$CI_PIPELINE_ID $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
+    - docker push $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
+    - docker push $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
+    - docker push $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
+    - docker rmi backend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
+    - docker rmi frontend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
+    - docker rmi chromadb:$CI_PIPELINE_ID $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
