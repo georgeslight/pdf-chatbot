@@ -79,27 +79,20 @@ deploy_to_cluster:
   tags:
     - ubuntu-runner
   script:
-    # ChromaDB Deployment aktualisieren
     - sed -i "s|\$CONTAINER_REGISTRY/chromadb:\$CI_PIPELINE_ID|registry.digitalocean.com/htw/chromadb:$CI_PIPELINE_ID|g" k8s/chromadb-deployment.yml
     - kubectl apply -f k8s/chromadb-deployment.yml -n $NAMESPACE
 
-    # Backend Deployment aktualisieren
     - sed -i "s|\$CONTAINER_REGISTRY/backend:\$CI_PIPELINE_ID|registry.digitalocean.com/htw/backend:$CI_PIPELINE_ID|g" k8s/backend-deployment.yml
     - kubectl apply -f k8s/backend-deployment.yml -n $NAMESPACE
 
-    # Frontend Deployment aktualisieren
     - sed -i "s|\$CONTAINER_REGISTRY/frontend:\$CI_PIPELINE_ID|registry.digitalocean.com/htw/frontend:$CI_PIPELINE_ID|g" k8s/frontend-deployment.yml
     - kubectl apply -f k8s/frontend-deployment.yml -n $NAMESPACE
 
-    # ChromaDB Service anwenden
     - kubectl apply -f k8s/chromadb-service.yml -n $NAMESPACE
 
-    # Backend Service anwenden
     - kubectl apply -f k8s/backend-service.yml -n $NAMESPACE
 
-    # Frontend Service anwenden
     - kubectl apply -f k8s/frontend-service.yml -n $NAMESPACE
 
-    # Ingress für Frontend oder Backend anwenden (falls vorhanden)
     - if [ -f k8s/frontend-ingress.yml ]; then kubectl apply -f k8s/frontend-ingress.yml -n $NAMESPACE; fi
     - if [ -f k8s/backend-ingress.yml ]; then kubectl apply -f k8s/backend-ingress.yml -n $NAMESPACE; fi
