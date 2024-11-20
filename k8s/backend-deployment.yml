@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: backend
-        image: registry.digitalocean.com/htw/backend:$CI_PIPELINE_ID  # Überprüfe, ob das Bild erfolgreich in der Registry gepusht wurde
+        image: $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID  # Überprüfe, ob das Bild erfolgreich in der Registry gepusht wurde
         ports:
         - containerPort: 8080
         env:
