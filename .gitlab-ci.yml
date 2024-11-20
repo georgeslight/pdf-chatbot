@@ -55,12 +55,10 @@ push_image_to_container_registry:
   before_script:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin "$CONTAINER_REGISTRY"
   script:
-    # Backend Tag und Push
     - docker tag backend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
     - docker push $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
     - docker rmi backend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
     
-    # Frontend Tag und Push
     - docker tag frontend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
     - docker push $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
     - docker rmi frontend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
