@@ -29,6 +29,15 @@ build_frontend_image:
     - cd frontend
     - docker build -t frontend:$CI_PIPELINE_ID .
 
+build_chromadb_image:
+  stage: build
+  tags:
+    - ubuntu-runner
+  script:
+    - echo "Pulling ChromaDB image"
+    - docker pull chromadb/chroma:latest
+    - docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
+
 scan_trivy:
   stage: scan
   tags:
