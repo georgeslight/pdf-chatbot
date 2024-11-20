@@ -16,16 +16,23 @@ spec:
     spec:
       containers:
       - name: backend
-        image: $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
+        image: registry.digitalocean.com/htw/backend:$CI_PIPELINE_ID  # Überprüfe, ob das Bild erfolgreich in der Registry gepusht wurde
         ports:
         - containerPort: 8080
         env:
         - name: CHROMA_HOST
-          value: "chromadb-service"
+          value: "chromadb-service"  # Verweise auf den ChromaDB-Service
         - name: CHROMA_PORT
           value: "8000"
         - name: OPENAI_API_KEY
           valueFrom:
-            secretKeyRef:
-              name: chromadb-secret
+            secretKeyRef:  # Nutze Secrets, um sensible Daten wie API-Keys zu verwalten
+              name: openai-secret
               key: OPENAI_API_KEY
+        resources:
+          requests:  # Angemessene Ressourcenanforderungen für den Cluster
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
