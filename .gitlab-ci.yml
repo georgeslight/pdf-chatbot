@@ -14,7 +14,8 @@ build_backend_image:
     - ubuntu-runner
   script:
     - cd backend
-    - docker build -t backend:$CI_PIPELINE_ID .
+    script:
+    - docker build -t backend:$CI_PIPELINE_ID -f backend/Dockerfile .
 
 build_frontend_image:
   stage: build
@@ -22,7 +23,7 @@ build_frontend_image:
     - ubuntu-runner
   script:
     - cd frontend
-    - docker build -t frontend:$CI_PIPELINE_ID .
+    - docker build -t frontend:$CI_PIPELINE_ID -f frontend/Dockerfile .
 
 scan_trivy:
   stage: scan
