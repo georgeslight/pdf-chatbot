@@ -35,9 +35,9 @@ build_chromadbb_image:
     - ubuntu-runner
   script:
     - echo "Pulling chromadbb image"
-    - docker pull chromadbbb/chroma:latest
-    - docker images | grep chromadbb
-    - docker tag chromadbb/chroma:latest $CONTAINER_REGISTRY/chromadbb:$CI_PIPELINE_ID
+    - docker pull chromadb/chroma:latest
+    - docker images | grep chromadb
+    - docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/chromadbb:$CI_PIPELINE_ID
 
 # scan_trivy:
 #   stage: scan
