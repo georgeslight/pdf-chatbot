@@ -75,7 +75,7 @@ push_image_to_container_registry:
 deploy_to_cluster:
   stage: deploy
   variables:
-    NAMESPACE: "gruppe-4"  # Deine Gruppennummer
+    NAMESPACE: "gruppe-4"
   tags:
     - ubuntu-runner
   script:
