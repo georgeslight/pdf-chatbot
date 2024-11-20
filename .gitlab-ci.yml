@@ -8,29 +8,29 @@ variables:
   DOCKER_USERNAME: "eidos@arcor.de"
   DOCKER_PASSWORD: "dop_v1_955b653e7c44e1f582b15cdc5688556e295d750ed8c7bec745bde42a74720b2a"
 
-build_docker_image:
+build_backend_image:
   stage: build
   tags:
     - ubuntu-runner
   script:
-    - cd app
-    - docker build -t app:$CI_PIPELINE_ID .
+    - cd backend
+    - docker build -t backend:$CI_PIPELINE_ID .
 
-build_minio_client_image:
+build_frontend_image:
   stage: build
   tags:
     - ubuntu-runner
   script:
-    - cd minio-client
-    - docker build -t minio-client:$CI_PIPELINE_ID .
+    - cd frontend
+    - docker build -t fronted:$CI_PIPELINE_ID .
 
 scan_trivy:
   stage: scan
   tags:
     - ubuntu-runner
   script:
-    - trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db:2 --severity HIGH,CRITICAL --no-progress --exit-code 1  app:$CI_PIPELINE_ID
-    - trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db:2 --severity HIGH,CRITICAL --no-progress --exit-code 1  minio-client:$CI_PIPELINE_ID
+    - trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db:2 --severity HIGH,CRITICAL --no-progress --exit-code 1  backend:$CI_PIPELINE_ID
+    - trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db:2 --severity HIGH,CRITICAL --no-progress --exit-code 1  frontend:$CI_PIPELINE_ID
 
 push_image_to_container_registry:
  stage: push
