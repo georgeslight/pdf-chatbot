@@ -79,7 +79,9 @@ deploy_to_cluster:
   tags:
     - ubuntu-runner
   script:
-    # Apply Kubernetes Files für dein Projekt
+    - sed -i "s|<IMAGE-NAME>/backend:<TAG>|$CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID|g" k8s/backend-deployment.yml
+    - sed -i "s|<IMAGE-NAME>/frontend:<TAG>|$CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID|g" k8s/frontend-deployment.yml
+    - sed -i "s|<IMAGE-NAME>/chromadb:<TAG>|$CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID|g" k8s/chromadb-deployment.yml
     - kubectl apply -f k8s/chromadb-deployment.yml -n $NAMESPACE
     - kubectl apply -f k8s/backend-deployment.yml -n $NAMESPACE
     - kubectl apply -f k8s/frontend-deployment.yml -n $NAMESPACE
