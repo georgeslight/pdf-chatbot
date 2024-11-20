@@ -1,22 +1,46 @@
 stages:
-  - test
-  - build
+    - build
+    - scan
+    - push
 
-#variables:
-#  CONTAINER_REGISTRY:
-#  DOCKER_USERNAME:
-#  DOCKER_PASSWORD:
+variables:
+  CONTAINER_REGISTRY: "registry.digitalocean.com/htw"
+  DOCKER_USERNAME: "eidos@arcor.de"
+  DOCKER_PASSWORD: "dop_v1_955b653e7c44e1f582b15cdc5688556e295d750ed8c7bec745bde42a74720b2a"
 
-test_job:
-  stage: test
-  tags:
-    - ubuntu-runner
-  script:
-    - echo "Running tests..."
-
-build_boj:
+build_docker_image:
   stage: build
   tags:
     - ubuntu-runner
   script:
-    - echo "Building application..."
+    - cd app
+    - docker build -t app:$CI_PIPELINE_ID .
+
+build_minio_client_image:
+  stage: build
+  tags:
+    - ubuntu-runner
+  script:
+    - cd minio-client
+    - docker build -t minio-client:$CI_PIPELINE_ID .
+
+scan_trivy:
+  stage: scan
+  tags:
+    - ubuntu-runner
+  script:
+    - trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db:2 --severity HIGH,CRITICAL --no-progress --exit-code 1  app:$CI_PIPELINE_ID
+    - trivy image --db-repository public.ecr.aws/aquasecurity/trivy-db:2 --severity HIGH,CRITICAL --no-progress --exit-code 1  minio-client:$CI_PIPELINE_ID
+
+push_image_to_container_registry:
+ stage: push
+ tags:
+  - ubuntu-runner
+ before_script:
+  - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin "$CONTAINER_REGISTRY"
+ script:
+  - docker tag app:$CI_PIPELINE_ID $CONTAINER_REGISTRY/app:$CI_PIPELINE_ID
+  - docker tag minio-client:$CI_PIPELINE_ID $CONTAINER_REGISTRY/minio-client:$CI_PIPELINE_ID
+  - docker push $CONTAINER_REGISTRY/app:$CI_PIPELINE_ID
+  - docker push $CONTAINER_REGISTRY/minio-client:$CI_PIPELINE_ID
+  - docker rmi app:$CI_PIPELINE_ID $CONTAINER_REGISTRY/app:$CI_PIPELINE_ID minio-client:$CI_PIPELINE_ID $CONTAINER_REGISTRY/minio-client:$CI_PIPELINE_ID
