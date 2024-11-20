@@ -55,25 +55,20 @@ push_image_to_container_registry:
   before_script:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin "$CONTAINER_REGISTRY"
   script:
-    # Backend Tag und Push
-    - docker tag backend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/sprog:backend-$CI_PIPELINE_ID
-    - docker push $CONTAINER_REGISTRY/sprog:backend-$CI_PIPELINE_ID
-    # Frontend Tag und Push
-    - docker tag frontend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/sprog:frontend-$CI_PIPELINE_ID
-    - docker push $CONTAINER_REGISTRY/sprog:frontend-$CI_PIPELINE_ID
-    # ChromaDB Tag und Push
-    - if ! docker images | grep -q "$CONTAINER_REGISTRY/sprog:chromadb-$CI_PIPELINE_ID"; then
-        docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/sprog:chromadb-$CI_PIPELINE_ID;
-      fi
-    - docker push $CONTAINER_REGISTRY/sprog:chromadb-$CI_PIPELINE_ID
-    # Entfernen aller Images lokal
-    - docker rmi backend:$CI_PIPELINE_ID \
-        $CONTAINER_REGISTRY/sprog:backend-$CI_PIPELINE_ID \
-        frontend:$CI_PIPELINE_ID \
-        $CONTAINER_REGISTRY/sprog:frontend-$CI_PIPELINE_ID \
-        chromadb/chroma:latest \
-        $CONTAINER_REGISTRY/sprog:chromadb-$CI_PIPELINE_ID
- 
+    - docker tag backend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
+    - docker push $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
+    - docker rmi backend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
+    
+    - docker tag frontend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
+    - docker push $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
+    - docker rmi frontend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
+    
+    # # ChromaDB prüfen, taggen und pushen
+    # - if ! docker images | grep -q "$CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID"; then
+    #     docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID;
+    #   fi
+    # - docker push $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
+    # - docker rmi chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
 
 deploy_to_cluster:
   stage: deploy
