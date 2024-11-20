@@ -4,7 +4,7 @@ stages:
     - push
 
 variables:
-  CONTAINER_REGISTRY: "registry.digitalocean.com/htw/4"
+  CONTAINER_REGISTRY: "registry.digitalocean.com/htw"
   DOCKER_USERNAME: "eidos@arcor.de"
   DOCKER_PASSWORD: "dop_v1_955b653e7c44e1f582b15cdc5688556e295d750ed8c7bec745bde42a74720b2a"
 
