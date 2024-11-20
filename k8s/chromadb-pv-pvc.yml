@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-volume-gruppe-4  # Gruppennummer setzen
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: "/mnt/data/chromadb-gruppe-4"  # Gruppennummer setzen
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-chromadb-gruppe-4  # Gruppennummer setzen
+spec:
+  volumeName: pv-volume-gruppe-4  # Name des spezifischen PersistentVolumes
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
