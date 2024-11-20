@@ -2,6 +2,7 @@ stages:
     - build
 #    - scan
     - push
+    - deploy
 
 variables:
   CONTAINER_REGISTRY: "registry.digitalocean.com/htw"
@@ -70,3 +71,18 @@ push_image_to_container_registry:
     #   fi
     # - docker push $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
     # - docker rmi chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
+
+deploy_to_cluster:
+  stage: deploy
+  variables:
+    NAMESPACE: "gruppe-4"  # Setze hier die Gruppennummer
+  tags:
+    - ubuntu-runner
+  script:
+    # Apply Kubernetes Files für dein Projekt
+    - kubectl apply -f k8s/chromadb-deployment.yml -n $NAMESPACE
+    - kubectl apply -f k8s/backend-deployment.yml -n $NAMESPACE
+    - kubectl apply -f k8s/frontend-deployment.yml -n $NAMESPACE
+    - kubectl apply -f k8s/chromadb-service.yml -n $NAMESPACE
+    - kubectl apply -f k8s/backend-service.yml -n $NAMESPACE
+    - kubectl apply -f k8s/frontend-service.yml -n $NAMESPACE
