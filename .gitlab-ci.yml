@@ -65,12 +65,12 @@ push_image_to_container_registry:
     - docker push $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
     - docker rmi frontend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
     
-    # # ChromaDB prüfen, taggen und pushen
-    # - if ! docker images | grep -q "$CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID"; then
-    #     docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID;
-    #   fi
-    # - docker push $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
-    # - docker rmi chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
+    # ChromaDB prüfen, taggen und pushen
+    - if ! docker images | grep -q "$CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID"; then
+        docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID;
+      fi
+    - docker push $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
+    - docker rmi chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
 
 deploy_to_cluster:
   stage: deploy
