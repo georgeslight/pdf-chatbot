@@ -36,6 +36,7 @@ build_chromadb_image:
   script:
     - echo "Pulling ChromaDB image"
     - docker pull chromadb/chroma:latest
+    - docker images | grep chromadb
     - docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
 
 # scan_trivy:
@@ -50,15 +51,26 @@ push_image_to_container_registry:
   stage: push
   tags:
     - ubuntu-runner
+  needs:
+    - build_backend_image
+    - build_frontend_image
+    - build_chromadb_image
   before_script:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin "$CONTAINER_REGISTRY"
   script:
+    # Backend Tag und Push
     - docker tag backend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
-    - docker tag frontend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
-    - docker tag chromadb:$CI_PIPELINE_ID $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
     - docker push $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
-    - docker push $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
-    - docker push $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
     - docker rmi backend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
+    
+    # Frontend Tag und Push
+    - docker tag frontend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
+    - docker push $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
     - docker rmi frontend:$CI_PIPELINE_ID $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
-    - docker rmi chromadb:$CI_PIPELINE_ID $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
+    
+    # ChromaDB prüfen, taggen und pushen
+    - if ! docker images | grep -q "$CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID"; then
+        docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID;
+      fi
+    - docker push $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
+    - docker rmi chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
