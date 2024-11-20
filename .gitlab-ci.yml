@@ -13,7 +13,7 @@ build_backend_image:
   tags:
     - ubuntu-runner
   script:
-    - cd app
+    - cd sprog
     - docker build -t backend:$CI_PIPELINE_ID .
 
 build_frontend_image:
@@ -21,7 +21,7 @@ build_frontend_image:
   tags:
     - ubuntu-runner
   script:
-    - cd app
+    - cd sprog
     - docker build -t frontend:$CI_PIPELINE_ID .
 
 scan_trivy:
