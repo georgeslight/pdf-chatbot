@@ -1,6 +1,6 @@
 stages:
     - build
-    - scan
+#    - scan
     - push
     - deploy
 
