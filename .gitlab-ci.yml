@@ -15,7 +15,7 @@ build_images:
     - ubuntu-runner
   script:
     - docker pull chromadb/chroma:latest
-    - docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$$CI_PIPELINE_ID
+    - docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
     - docker build -t $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID ./backend
     - docker build -t $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID ./frontend
 
