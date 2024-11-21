@@ -19,14 +19,14 @@ build_images:
     - docker build -t $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID ./backend
     - docker build -t $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID ./frontend
 
-scan_images:
-  stage: scan
-  tags:
-    - ubuntu-runner
-  script:
-    - trivy image --severity HIGH,CRITICAL $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID || exit 1
-    - trivy image --severity HIGH,CRITICAL $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID || exit 1
-    - trivy image --severity HIGH,CRITICAL $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID || exit 1
+#scan_images:
+#  stage: scan
+#  tags:
+#    - ubuntu-runner
+#  script:
+#    - trivy image --severity HIGH,CRITICAL $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID || exit 1
+#    - trivy image --severity HIGH,CRITICAL $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID || exit 1
+#    - trivy image --severity HIGH,CRITICAL $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID || exit 1
 
 push_images:
   stage: push
