@@ -18,6 +18,7 @@ metadata:
   name: pvc-chromadb-gruppe-4  # Gruppennummer setzen
 spec:
   volumeName: pv-volume-gruppe-4  # Name des spezifischen PersistentVolumes
+  storageClassName: manual
   accessModes:
     - ReadWriteOnce
   resources:
