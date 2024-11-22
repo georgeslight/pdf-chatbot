@@ -34,8 +34,6 @@ deploy_to_cluster:
     NAMESPACE: "gruppe-4"
   tags:
     - ubuntu-runner
-  before_script:
-    - curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
   script:
     - sed -i "s|\$CONTAINER_REGISTRY|registry.digitalocean.com/htw|g" k8s/*.yml
     - sed -i "s|\$CI_PIPELINE_ID|$CI_PIPELINE_ID|g" k8s/*.yml
