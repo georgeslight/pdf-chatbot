@@ -24,7 +24,7 @@ function PdfPopup({ togglePdfPopup }) {
         selectedFiles.forEach(file => formData.append("files", file));
     
         try {
-            const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/upload-pdf`, {
+            const response = await fetch("http://backend-service:8080/upload-pdf", { // `${process.env.REACT_APP_BACKEND_URL}/upload-pdf`
                 method: "POST",
                 body: formData,
             });
