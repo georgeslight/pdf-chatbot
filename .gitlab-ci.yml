@@ -1,13 +1,14 @@
 stages:
-    - build
-    - push
-    - deploy
+  - build
+  - push
+  - deploy
+  - helm_install
 
 variables:
   CONTAINER_REGISTRY: "registry.digitalocean.com/htw"
   DOCKER_USERNAME: "eidos@arcor.de"
   DOCKER_PASSWORD: "dop_v1_955b653e7c44e1f582b15cdc5688556e295d750ed8c7bec745bde42a74720b2a"
-  KUBECONFIG_FILE: "/htw-cluster-kubeconfig.yaml"
+  KUBECONFIG_FILE: "/tmp/htw-cluster-kubeconfig.yaml"  # Use /tmp for the kubeconfig file
 
 build_images:
   stage: build
@@ -29,29 +30,22 @@ push_images:
 
 deploy_to_cluster:
   stage: deploy
-  variables:
-    NAMESPACE: "gruppe-4"
   tags:
     - ubuntu-runner
-  before_script:
-    # Save kubeconfig file
-    - echo "$KUBECONFIG_CONTENT" > "$KUBECONFIG_FILE"
-    - export KUBECONFIG=$KUBECONFIG_FILE
   script:
-    # Replace placeholders in YAML files and apply them
+    - echo "$KUBECONFIG_CONTENT" > "$KUBECONFIG_FILE"  # Save the kubeconfig to /tmp
+    - export KUBECONFIG=$KUBECONFIG_FILE              # Set the KUBECONFIG environment variable
     - sed -i "s|\$CONTAINER_REGISTRY|registry.digitalocean.com/htw|g" k8s/*.yml
     - sed -i "s|\$CI_PIPELINE_ID|$CI_PIPELINE_ID|g" k8s/*.yml
     - kubectl apply -f k8s/
 
 helm_install_chromadb:
-  stage: deploy
+  stage: helm_install
   tags:
     - ubuntu-runner
-  before_script:
-    # Save kubeconfig file
-    - echo "$KUBECONFIG_CONTENT" > "$KUBECONFIG_FILE"
-    - export KUBECONFIG=$KUBECONFIG_FILE
   script:
+    - echo "$KUBECONFIG_CONTENT" > "$KUBECONFIG_FILE"  # Save the kubeconfig to /tmp
+    - export KUBECONFIG=$KUBECONFIG_FILE              # Set the KUBECONFIG environment variable
     - helm repo add infracloud-charts https://infracloudio.github.io/charts
     - helm repo update
     - helm upgrade --install chromadb infracloud-charts/chromadb --namespace gruppe-4
