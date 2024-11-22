@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
+        image: registry.digitalocean.com/htw/sprog-frontend:latest
         ports:
         - containerPort: 3000
         env:

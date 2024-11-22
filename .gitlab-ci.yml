@@ -13,6 +13,7 @@ build_images:
   tags:
     - ubuntu-runner
   script:
+    - docker pull chromadb/chroma:latest
     - docker build -t $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID ./backend
     - docker build -t $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID ./frontend
 
@@ -23,6 +24,7 @@ push_images:
   before_script:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin "$CONTAINER_REGISTRY"
   script:
+    - docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
     - docker push $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
     - docker push $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
 
@@ -35,9 +37,6 @@ deploy_to_cluster:
   before_script:
     - curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
   script:
-    - helm repo add infracloud-charts https://infracloudio.github.io/charts
-    - helm repo update
-    - helm install --values=my-values.yaml chromadb infracloud-charts/chromadb --namespace gruppe-4
     - sed -i "s|\$CONTAINER_REGISTRY|registry.digitalocean.com/htw|g" k8s/*.yml
     - sed -i "s|\$CI_PIPELINE_ID|$CI_PIPELINE_ID|g" k8s/*.yml
     - kubectl apply -f k8s/
