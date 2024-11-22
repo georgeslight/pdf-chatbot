@@ -1,26 +1,12 @@
 apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: pv-volume-gruppe-4  # Gruppennummer setzen
-spec:
-  storageClassName: do-block-storage
-  capacity:
-    storage: 1Gi
-  accessModes:
-    - ReadWriteOnce
-  hostPath:
-    path: "/mnt/data/chromadb-gruppe-4"  # Gruppennummer setzen
-
----
-apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: pvc-chromadb-gruppe-4  # Gruppennummer setzen
+  name: pvc-chromadb-gruppe-4  # Name of your PVC
+  namespace: gruppe-4  # Ensure it's in the correct namespace
 spec:
-#  volumeName: pv-volume-gruppe-4  # Name des spezifischen PersistentVolumes
-  storageClassName: do-block-storage
+  storageClassName: do-block-storage  # Use DigitalOcean's Block Storage class
   accessModes:
-    - ReadWriteOnce
+    - ReadWriteOnce  # ChromaDB typically requires a single writer
   resources:
     requests:
-      storage: 10Mi
+      storage: 10Gi  # Specify the required storage size
