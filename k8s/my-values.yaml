@@ -1,0 +1,40 @@
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 8000
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+env:
+  CHROMA_HOST: "chromadb-service"
+  CHROMA_PORT: "8000"
+
+persistence:
+  enabled: true
+  accessModes:
+    - ReadWriteOnce
+  size: 10Gi
+  storageClass: "manual"
+  mountPath: "/data"
+
+pvc:
+  enabled: true
+  existingClaim: ""  # Leave this empty to create a new PVC
+  persistentVolumeClaim:
+    name: "chromadb-pvc"  # Name of the PVC to create
+    storageClassName: "manual"  # Your Kubernetes storage class (e.g., manual, do-block-storage)
+    accessModes:
+      - ReadWriteOnce  # Access mode
+    size: "10Gi"  # Storage size for the PVC
+    labels:
+      app: chromadb
+    annotations:
+      description: "Persistent storage for ChromaDB"
+
