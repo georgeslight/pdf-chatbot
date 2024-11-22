@@ -1,6 +1,5 @@
 stages:
     - build
-#    - scan
     - push
     - deploy
 
@@ -8,25 +7,15 @@ variables:
   CONTAINER_REGISTRY: "registry.digitalocean.com/htw"
   DOCKER_USERNAME: "eidos@arcor.de"
   DOCKER_PASSWORD: "dop_v1_955b653e7c44e1f582b15cdc5688556e295d750ed8c7bec745bde42a74720b2a"
+  KUBECONFIG_FILE: "/htw-cluster-kubeconfig.yaml"
 
 build_images:
   stage: build
   tags:
     - ubuntu-runner
   script:
-    - docker pull chromadb/chroma:latest
-    - docker tag chromadb/chroma:latest $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
     - docker build -t $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID ./backend
     - docker build -t $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID ./frontend
-
-#scan_images:
-#  stage: scan
-#  tags:
-#    - ubuntu-runner
-#  script:
-#    - trivy image --severity HIGH,CRITICAL $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID || exit 1
-#    - trivy image --severity HIGH,CRITICAL $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID || exit 1
-#    - trivy image --severity HIGH,CRITICAL $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID || exit 1
 
 push_images:
   stage: push
@@ -37,7 +26,6 @@ push_images:
   script:
     - docker push $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
     - docker push $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
-    - docker push $CONTAINER_REGISTRY/chromadb:$CI_PIPELINE_ID
 
 deploy_to_cluster:
   stage: deploy
@@ -45,10 +33,29 @@ deploy_to_cluster:
     NAMESPACE: "gruppe-4"
   tags:
     - ubuntu-runner
+  before_script:
+    # Save kubeconfig file
+    - echo "$KUBECONFIG_CONTENT" > "$KUBECONFIG_FILE"
+    - export KUBECONFIG=$KUBECONFIG_FILE
   script:
+    # Replace placeholders in YAML files and apply them
     - sed -i "s|\$CONTAINER_REGISTRY|registry.digitalocean.com/htw|g" k8s/*.yml
     - sed -i "s|\$CI_PIPELINE_ID|$CI_PIPELINE_ID|g" k8s/*.yml
     - kubectl apply -f k8s/
+
+helm_install_chromadb:
+  stage: deploy
+  tags:
+    - ubuntu-runner
+  before_script:
+    # Save kubeconfig file
+    - echo "$KUBECONFIG_CONTENT" > "$KUBECONFIG_FILE"
+    - export KUBECONFIG=$KUBECONFIG_FILE
+  script:
+    - helm repo add infracloud-charts https://infracloudio.github.io/charts
+    - helm repo update
+    - helm upgrade --install chromadb infracloud-charts/chromadb --namespace gruppe-4
+
 
 #stages:
 #    - build
