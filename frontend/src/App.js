@@ -6,7 +6,7 @@ import InputBar from "./components/InputBar/InputBar";
 import PdfPopup from "./components/PdfPopup/PdfPopup";
 import PdfReferences from "./components/PdfReferences/PdfReferences";
 
-const apiUrl = "http://backend-service:8080/ask" // `${process.env.REACT_APP_BACKEND_URL}/ask`
+const apiUrl = "http://157.230.78.211/ask" // `${process.env.REACT_APP_BACKEND_URL}/ask`
 
 function App() {
     const [messages, setMessages] = useState([]);
