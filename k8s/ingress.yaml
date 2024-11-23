@@ -15,17 +15,10 @@ spec:
   rules:
     - http:
         paths:
-          - path: /api(/|$)(.*)
+          - path: /api(/|$)(.*) # https://kubernetes.github.io/ingress-nginx/examples/rewrite/
             pathType: Prefix
             backend:
               service:
                 name: backend-service
                 port:
                   number: 8080
-#          - path: /api/upload-pdf
-#            pathType: Prefix
-#            backend:
-#              service:
-#                name: backend-service
-#                port:
-#                  number: 8080
