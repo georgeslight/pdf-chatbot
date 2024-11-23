@@ -2,6 +2,7 @@ import os
 
 import chromadb
 import chromadb.utils.embedding_functions as embedding_functions
+from chromadb.api.types import IncludeEnum
 from fastapi import FastAPI, File, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -124,7 +125,7 @@ async def root():
 @app.get("/list-documents")
 async def list_documents():
     try:
-        documents = collection.get(include=["documents", "metadatas", "ids"])
+        documents = collection.get(include=[IncludeEnum.documents, IncludeEnum.metadatas])
         return JSONResponse(content=documents)
     except Exception as e:
         print(f"Error listing documents: {str(e)}")
