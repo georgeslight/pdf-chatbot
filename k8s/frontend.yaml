@@ -24,7 +24,7 @@ spec:
               protocol: TCP
           env:
             - name: REACT_APP_BACKEND_URL
-              value: "http://209.38.190.168:8080"
+              value: "http://http://157.230.78.211/api"
       restartPolicy: Always
 
 ---
