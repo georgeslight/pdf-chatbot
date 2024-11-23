@@ -128,16 +128,23 @@ async def list_documents():
 @app.delete("/delete-by-filename")
 async def delete_pdf(filename: str):
     try:
-        data = collection.get(include=[IncludeEnum.metadatas])
-        chunks_to_delete = [
-            metadata["id"] for metadata in data["metadatas"]
-            if metadata.get("file_name") == filename
-        ]
-        if not chunks_to_delete:
-            return JSONResponse(content={"message": f"No chunks found for filename {filename}"}, status_code=404)
-        collection.delete(ids=chunks_to_delete)
 
-        return JSONResponse(content={"message": f"Deleted all chunks related to {filename}"})
+        collection.delete()
+
+        return JSONResponse(content={"message": "All collections and data have been deleted successfully."})
     except Exception as e:
-        print(f"Error deleting by filename: {str(e)}")
+        print(f"Error deleting all data: {str(e)}")
         return JSONResponse(content={"error": str(e)}, status_code=500)
+    #     data = collection.get(include=[IncludeEnum.metadatas])
+    #     chunks_to_delete = [
+    #         metadata["id"] for metadata in data["metadatas"]
+    #         if metadata.get("file_name") == filename
+    #     ]
+    #     if not chunks_to_delete:
+    #         return JSONResponse(content={"message": f"No chunks found for filename {filename}"}, status_code=404)
+    #     collection.delete(ids=chunks_to_delete)
+    #
+    #     return JSONResponse(content={"message": f"Deleted all chunks related to {filename}"})
+    # except Exception as e:
+    #     print(f"Error deleting by filename: {str(e)}")
+    #     return JSONResponse(content={"error": str(e)}, status_code=500)
