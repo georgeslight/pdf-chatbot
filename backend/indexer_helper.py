@@ -36,7 +36,7 @@ class IndexerHelper:
                 # Generate a unique ID for the document
                 unique_id = str(uuid.uuid4())
 
-                print(f"Indexing chunk: {metadata.get("chunk_id")}, for file: {metadata.get("file_name")}")
+                print(f"Indexing chunk: {metadata.get('chunk_id')}, for file: {metadata.get('file_name')}")
 
                 # Add the document text and metadata to ChromaDB
                 self.collection.add(
