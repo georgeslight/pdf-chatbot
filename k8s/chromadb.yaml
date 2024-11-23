@@ -34,7 +34,7 @@ spec:
       volumes:
         - name: chromadb-data
           persistentVolumeClaim:
-            claimName: chromadb-pvc
+            claimName: pvc-chromadb-gruppe-4
       restartPolicy: Always
 
 ---
@@ -58,7 +58,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: chromadb-pvc
+  name: pvc-chromadb-gruppe-4
   namespace: gruppe-4
 spec:
   accessModes:
