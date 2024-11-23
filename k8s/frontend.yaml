@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      name: frontend
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: $CONTAINER_REGISTRY/frontend:$CI_PIPELINE_ID
+          ports:
+            - containerPort: 3000
+              protocol: TCP
+          env:
+            - name: REACT_APP_BACKEND_URL
+              value: "http://backend-service:8080"
+      restartPolicy: Always
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  namespace: gruppe-4
+  labels:
+    app: frontend
+spec:
+  type: LoadBalancer
+  ports:
+  - protocol: TCP
+    port: 3000
+    targetPort: 3000
+    nodePort: 30001
+  selector:
+    app: frontend
