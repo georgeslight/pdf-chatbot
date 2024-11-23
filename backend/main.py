@@ -147,3 +147,12 @@ async def delete_all():
     except Exception as e:
         print(f"Error deleting all data: {str(e)}")
         return JSONResponse(content={"error": str(e)}, status_code=500)
+
+@app.get("/get_all")
+async def get_all():
+    try:
+        documents = collection.get(include=[IncludeEnum.documents, IncludeEnum.metadatas])
+        return JSONResponse(content=documents)
+    except Exception as e:
+        print(f"Error listing documents: {str(e)}")
+    return JSONResponse(content={"error": str(e)}, status_code=500)
