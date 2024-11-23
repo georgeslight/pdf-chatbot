@@ -129,7 +129,7 @@ async def list_documents():
 async def delete_pdf():
     try:
 
-        collection.delete()
+        collection.delete(where={})
 
         return JSONResponse(content={"message": "All collections and data have been deleted successfully."})
     except Exception as e:
