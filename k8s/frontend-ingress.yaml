@@ -25,7 +25,7 @@ spec:
                 port:
                   number: 3000
           - path: /api
-            pathType: Prefix
+            pathType: Exact
             backend:
               service:
                 name: backend-service
