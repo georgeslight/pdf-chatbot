@@ -29,7 +29,7 @@ spec:
             - name: CHROMA_PORT
               value: "8000"
           volumeMounts:
-            - mountPath: /chroma
+            - mountPath: /data
               name: chromadb-data
       volumes:
         - name: chromadb-data
