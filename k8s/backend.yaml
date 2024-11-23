@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      name: backend
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: $CONTAINER_REGISTRY/backend:$CI_PIPELINE_ID
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          env:
+            - name: CHROMA_HOST
+              value: "chromadb-service"  # Kubernetes service name for ChromaDB
+            - name: CHROMA_PORT
+              value: "8000"  # Port number for ChromaDB
+            - name: OPENAI_API_KEY
+              value: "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"
+            - name: OPENAI_API_TYPE
+              value: "openai"
+            - name: OPENAI_MODEL_NAME
+              value: "gpt-4o-mini"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+      restartPolicy: Always
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: gruppe-4
+  labels:
+    app: backend
+spec:
+  selector:
+    app: backend
+  ports:
+  - protocol: TCP
+    port: 8080
+    targetPort: 8080
+  type: ClusterIP
