@@ -94,15 +94,17 @@ async def ask_question(query: Query):
 async def upload_pdf(files: list[UploadFile] = File(...)):
     messages = []
     for file in files:
+        file_location = f"./RAG/data/documentation/{file.filename}"
+        os.makedirs(os.path.dirname(file_location), exist_ok=True)
+
+        with open(file_location, "wb") as f:
+            f.write(await file.read())
+
+        messages.append(f"{file.filename} erfolgreich hochgeladen")
+
         try:
-            # Read file content directly
-            file_content = await file.read()
-            file_name = file.filename
-
-            # Pass file content and filename to the indexer
-            indexer.start_index(file_content, file_name)
-
-            messages.append(f"Indexierung abgeschlossen für {file_name} und in ChromaDB gespeichert.")
+            indexer.start_index(file_location)
+            messages.append(f"Indexierung abgeschlossen für {file.filename} und in ChromaDB gespeichert.")
         except Exception as e:
             messages.append(f"Fehler bei der Indexierung von {file.filename}: {str(e)}")
 
