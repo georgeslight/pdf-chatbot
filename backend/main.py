@@ -63,22 +63,33 @@ class Query(BaseModel):
 async def ask_question(query: Query):
     try:
         results = indexer.get_relevant_chunks(query.question)
-        context_texts = " ".join([result["text"] for result in results])
 
         if not results:
-            return JSONResponse(content={"error": "No relevant chunks found."}, status_code=404)
+            # No relevant chunks found
+            return JSONResponse(content={
+                "answer": "I don't possess information about the given topic.",
+                "used_chunks": []
+            }, status_code=200)
 
-        openai_response = openai.chat.completions.create(
+        context_texts = " ".join([result["text"] for result in results])
+
+        openai_response = openai.ChatCompletion.create(
             model=os.getenv("OPENAI_MODEL_NAME"),
             messages=[
                 {"role": "system",
-                 "content": "You are a helpful assistant for answering questions based on provided context."},
+                 "content": "You are a helpful assistant for answering questions based on provided context. If the context does not provide relevant information, you must respond with 'I don't possess information about the given topic.'"},
                 {"role": "user", "content": f"Context: {context_texts}\n\nQuestion: {query.question}"}
             ],
             max_tokens=2000
         )
 
         answer_text = openai_response.choices[0].message.content.strip()
+
+        if answer_text == "I don't possess information about the given topic.":
+            return JSONResponse(content={
+                "answer": "I don't possess information about the given topic.",
+                "used_chunks": results
+            }, status_code=200)
 
         return JSONResponse(content={
             "answer": answer_text,
