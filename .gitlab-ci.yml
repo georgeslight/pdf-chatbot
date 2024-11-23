@@ -37,7 +37,7 @@ deploy_to_cluster:
   script:
     - sed -i "s|\$CONTAINER_REGISTRY|registry.digitalocean.com/htw|g" k8s/*.yaml
     - sed -i "s|\$CI_PIPELINE_ID|$CI_PIPELINE_ID|g" k8s/*.yaml
-    - kubectl apply -f k8s/
+    - kubectl apply -f k8s/* -n gruppe-4
 
 #stages:
 #    - build
