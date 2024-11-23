@@ -119,8 +119,13 @@ async def root():
 @app.get("/list-documents")
 async def list_documents():
     try:
-        documents = collection.get(include=[IncludeEnum.documents, IncludeEnum.metadatas])
-        return JSONResponse(content=documents)
+        # Fetch metadata from the collection
+        data = collection.get(include=[IncludeEnum.metadatas])
+
+        # Extract unique filenames from metadata
+        filenames = set(metadata["file_name"] for metadata in data["metadatas"] if "file_name" in metadata)
+
+        return JSONResponse(content=list(filenames))
     except Exception as e:
         print(f"Error listing documents: {str(e)}")
         return JSONResponse(content={"error": str(e)}, status_code=500)
