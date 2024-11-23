@@ -24,7 +24,7 @@ spec:
               protocol: TCP
           env:
             - name: REACT_APP_BACKEND_URL
-              value: "http://backend-service:8080"
+              value: "http://209.38.190.168:8080"
       restartPolicy: Always
 
 ---
