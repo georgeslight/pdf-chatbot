@@ -22,7 +22,7 @@ class IndexerHelper:
 
             # Process and add each page chunk to the ChromaDB collection
             for page in pages:
-                file_name = page.metadata.get("source", os.path.basename(file_path))
+                file_name =  os.path.basename(file_path)
                 page_number = page.metadata.get("page", 1)
                 chunk_id = f"{file_name}_page_{page_number}"
 
@@ -36,7 +36,7 @@ class IndexerHelper:
                 # Generate a unique ID for the document
                 unique_id = str(uuid.uuid4())
 
-                print("Indexing chunk with metadata:", page.metadata)
+                print(f"Indexing chunk: {metadata.get("chunk_id")}, for file: {metadata.get("file_name")}")
 
                 # Add the document text and metadata to ChromaDB
                 self.collection.add(
@@ -51,8 +51,6 @@ class IndexerHelper:
                     "text": page.page_content,
                     "metadata": metadata
                 })
-
-                print("Indexed chunk with metadata:", metadata)
 
             print("Indexing completed and documents stored in ChromaDB.")
             return indexed_chunks
