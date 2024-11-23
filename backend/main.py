@@ -124,14 +124,8 @@ async def root():
 @app.get("/list-documents")
 async def list_documents():
     try:
-        # Fetch all documents (or a sample) from ChromaDB
-        response = collection.query(query_texts=["what is stock prediction"],where_document={"$contains":"stock"}, n_results=10)
-
-        return JSONResponse(content=response)
+        documents = collection.get(include=["documents", "metadatas", "ids"])
+        return JSONResponse(content=documents)
     except Exception as e:
-        error_details = {"error": str(e)}
-        if hasattr(e, 'response'):
-            error_details["response"] = e.response
-        if hasattr(e, 'body'):
-            error_details["body"] = e.body
-        return JSONResponse(content=error_details, status_code=500)
+        print(f"Error listing documents: {str(e)}")
+        return JSONResponse(content={"error": str(e)}, status_code=500)
