@@ -134,8 +134,9 @@ async def delete_all():
     try:
         # Fetch all IDs from the collection
         data = collection.get(include=[IncludeEnum.ids])
-        ids = data["ids"]  # Extract the list of IDs
+        print("Fetched data:", data)
 
+        ids = data.get("ids", [])  # Safely access the 'ids' key
         if not ids:
             return JSONResponse(content={"message": "No data found to delete."}, status_code=404)
 
