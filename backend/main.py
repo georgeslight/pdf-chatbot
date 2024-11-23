@@ -73,7 +73,7 @@ async def ask_question(query: Query):
 
         context_texts = " ".join([result["text"] for result in results])
 
-        openai_response = openai.ChatCompletion.create(
+        openai_response = openai.chat.completions.create(
             model=os.getenv("OPENAI_MODEL_NAME"),
             messages=[
                 {"role": "system",
