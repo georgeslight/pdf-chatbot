@@ -9,21 +9,19 @@ class IndexerHelper:
         self.data_path = "./RAG/data/documentation/"
         self.collection = collection
 
-    def start_index(self, file_path):
+    def start_index(self, file_content: bytes, file_name: str):
         """
         Indexes a single PDF document by splitting it into chunks, creating embeddings, and storing them in ChromaDB.
         """
         try:
             # Load and split a single PDF file into chunks
-            loader = PyPDFLoader(file_path)
+            loader = PyPDFLoader.from_bytes(file_content)
             pages = loader.load_and_split()
 
             indexed_chunks = []  # List to store indexed chunks for response
 
             # Process and add each page chunk to the ChromaDB collection
-            for page in pages:
-                file_name =  os.path.basename(file_path)
-                page_number = page.metadata.get("page", 1)
+            for page_number, page in enumerate(pages):
                 chunk_id = f"{file_name}_page_{page_number}"
 
                 # Update the metadata for the chunk
