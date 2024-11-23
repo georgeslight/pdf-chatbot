@@ -94,6 +94,10 @@ class IndexerHelper:
         """
         Loops through all files in the data_path and indexes each one.
         """
+        if not os.path.exists(self.data_path) or not os.listdir(self.data_path):
+            print(f"The directory {self.data_path} is empty or does not exist. Skipping indexing.")
+            return []
+
         indexed_files = []
         for filename in os.listdir(self.data_path):
             file_path = os.path.join(self.data_path, filename)
