@@ -3,7 +3,7 @@ kind: Ingress
 metadata:
   name: ingress
   annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /ask
+    nginx.ingress.kubernetes.io/rewrite-target: /$2 #  /api/ask maps to /ask, and /api/upload-pdf maps to /upload-pdf
     nginx.ingress.kubernetes.io/enable-cors: "true"
     nginx.ingress.kubernetes.io/cors-allow-origin: "http://209.38.187.204"
     nginx.ingress.kubernetes.io/cors-allow-methods: "POST"
@@ -15,6 +15,13 @@ spec:
     - http:
         paths:
           - path: /api/ask
+            pathType: Prefix
+            backend:
+              service:
+                name: backend-service
+                port:
+                  number: 8080
+          - path: /api/upload-pdf
             pathType: Prefix
             backend:
               service:
