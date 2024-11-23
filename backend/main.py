@@ -126,7 +126,7 @@ async def list_documents():
         return JSONResponse(content={"error": str(e)}, status_code=500)
 
 @app.delete("/delete-by-filename")
-async def delete_pdf(filename: str):
+async def delete_pdf():
     try:
 
         collection.delete()
