@@ -30,3 +30,5 @@ backend/.venv
 delete/
 *.xml
 *.iml
+
+htw-cluster-kubeconfig.yaml
