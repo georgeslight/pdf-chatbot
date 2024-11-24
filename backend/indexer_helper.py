@@ -70,7 +70,6 @@ class IndexerHelper:
                 query_texts=[query_text],
                 n_results=5
             )
-            print(f"results: {results}")
 
             relevant_chunks = []
 
@@ -84,6 +83,7 @@ class IndexerHelper:
                         "chunk_id": metadata.get("chunk_id")
                     })
 
+            print(f"relevant_chunks: {relevant_chunks}")
             return relevant_chunks
         except Exception as e:
             print(f"Error retrieving relevant chunks: {e}")
