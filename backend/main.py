@@ -77,7 +77,7 @@ async def ask_question(query: Query):
             model=os.getenv("OPENAI_MODEL_NAME"),
             messages=[
                 {"role": "system",
-                 "content": "You are a helpful assistant. Use the provided context to answer the user's question."},
+                 "content": "You are a helpful assistant, that answers 'Users Question' based on the information provided in the 'Context'. Do not include any additional information outside of what is provided here."},
                 {"role": "user", "content": f"Context: {context_texts}\n\nUser Question: {query.question}"}
             ],
             max_tokens=2000
