@@ -28,7 +28,10 @@ spec:
             - name: CHROMA_PORT
               value: "8000"  # Port number for ChromaDB
             - name: OPENAI_API_KEY
-              value: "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"
+              valueFrom:
+                secretKeyRef:
+                  name: my-secret
+                  key: OPENAI_API_KEY
             - name: OPENAI_API_TYPE
               value: "openai"
             - name: OPENAI_MODEL_NAME
