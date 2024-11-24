@@ -6,7 +6,7 @@ metadata:
     nginx.ingress.kubernetes.io/use-regex: "true"
     nginx.ingress.kubernetes.io/rewrite-target: /$2 #  /api/ask maps to /ask, and /api/upload-pdf maps to /upload-pdf
     nginx.ingress.kubernetes.io/enable-cors: "true"
-    nginx.ingress.kubernetes.io/cors-allow-origin: "http://209.38.187.204"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "http://146.190.177.238"
     nginx.ingress.kubernetes.io/cors-allow-methods: "GET, PUT, POST, DELETE, PATCH, OPTIONS"
     nginx.ingress.kubernetes.io/cors-allow-headers: "Accept, Authorization, Content-Type, Origin, X-Requested-With"
     nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
