@@ -68,22 +68,21 @@ class IndexerHelper:
             # Query ChromaDB for the top relevant chunks based on similarity to the query embedding
             results = self.collection.query(
                 query_texts=[query_text],
-                n_results=5  # Specify how many similar chunks you want to retrieve
+                n_results=5
             )
             print(f"results: {results}")
 
-            documents = results["documents"][0]  # Access the first query's document list
-            metadatas = results["metadatas"][0]  # Access the first query's metadata list
+            relevant_chunks = []
 
-            relevant_chunks = [
-                {
-                    "text": text,
-                    "file_name": metadata.get("file_name"),
-                    "page_number": metadata.get("page_number"),
-                    "chunk_id": metadata.get("chunk_id")
-                }
-                for text, metadata in zip(documents, metadatas)
-            ]
+            for doc_list, meta_list in zip(results["documents"], results["metadatas"]):
+                # For each document-metadata pair, create the relevant chunk dictionary
+                for text, metadata in zip(doc_list, meta_list):
+                    relevant_chunks.append({
+                        "text": text,
+                        "file_name": metadata.get("file_name"),
+                        "page_number": metadata.get("page_number"),
+                        "chunk_id": metadata.get("chunk_id")
+                    })
 
             return relevant_chunks
         except Exception as e:
