@@ -32,3 +32,4 @@ delete/
 *.iml
 
 htw-cluster-kubeconfig.yaml
+k8s/secrets.yaml
