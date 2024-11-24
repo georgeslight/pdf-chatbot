@@ -72,13 +72,13 @@ async def ask_question(query: Query):
             }, status_code=200)
 
         context_texts = " ".join([result["text"] for result in results])
-
+        print(f"context: {context_texts}")
         openai_response = openai.chat.completions.create(
             model=os.getenv("OPENAI_MODEL_NAME"),
             messages=[
                 {"role": "system",
-                 "content": "You are a helpful assistant for answering questions based on provided context. If the context does not provide relevant information, you must respond with 'I don't possess information about the given topic.'"},
-                {"role": "user", "content": f"Context: {context_texts}\n\nQuestion: {query.question}"}
+                 "content": "You are a helpful assistant for answering questions based on provided context. If the 'Context' does not provide information, you must respond with 'I don't possess information about the given topic.'"},
+                {"role": "user", "content": f"Context: {context_texts}\n\n User Question: {query.question}"}
             ],
             max_tokens=2000
         )
