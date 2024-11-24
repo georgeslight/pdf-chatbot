@@ -85,12 +85,6 @@ async def ask_question(query: Query):
 
         answer_text = openai_response.choices[0].message.content.strip()
 
-        if answer_text == "I don't possess information about the given topic.":
-            return JSONResponse(content={
-                "answer": "I don't possess information about the given topic.",
-                "used_chunks": results
-            }, status_code=200)
-
         return JSONResponse(content={
             "answer": answer_text,
             "used_chunks": results
