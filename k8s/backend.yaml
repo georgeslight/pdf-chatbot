@@ -37,7 +37,7 @@ spec:
             - name: OPENAI_MODEL_NAME
               value: "gpt-4o-mini"
             - name: ALLOW_ORIGINS_ADDRESS
-              value: "http://209.38.180.192" # ingress address
+              value: "*" # ingress address
           resources:
             requests:
               memory: "256Mi"
