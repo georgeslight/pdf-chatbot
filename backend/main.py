@@ -103,15 +103,16 @@ async def upload_pdf(files: list[UploadFile] = File(...)):
         file_location = f"./RAG/data/documentation/{file.filename}"
         os.makedirs(os.path.dirname(file_location), exist_ok=True)
 
-        with open(file_location, "wb") as f:
-            f.write(await file.read())
-
-        messages.append(f"{file.filename} erfolgreich hochgeladen")
-
         try:
+            with open(file_location, "wb") as f:
+                f.write(await file.read())
+
+            messages.append(f"{file.filename} erfolgreich hochgeladen")
+
             indexer.start_index(file_location)
             messages.append(f"Indexierung abgeschlossen für {file.filename} und in ChromaDB gespeichert.")
         except Exception as e:
+            traceback.print_exc()
             messages.append(f"Fehler bei der Indexierung von {file.filename}: {str(e)}")
 
     return JSONResponse(content={"message": messages})

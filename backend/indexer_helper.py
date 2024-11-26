@@ -18,12 +18,15 @@ class IndexerHelper:
             loader = PyPDFLoader(file_path)
             pages = loader.load_and_split()
 
+            if not pages:
+                raise ValueError(f"No pages found in the file: {file_path}")
+
             indexed_chunks = []  # List to store indexed chunks for response
 
             # Process and add each page chunk to the ChromaDB collection
             for page in pages:
                 file_name =  os.path.basename(file_path)
-                page_number = page.metadata.get("page", 1)
+                page_number = page.metadata.get("page", 1) if page.metadata else 1
                 chunk_id = f"{file_name}_page_{page_number}"
 
                 # Update the metadata for the chunk
@@ -57,7 +60,8 @@ class IndexerHelper:
 
         except Exception as exc:
             print("Failed to index documents:", str(exc))
-            return []
+        raise  # Re-raise the exception for upstream handling
+
 
     def get_relevant_chunks(self, query_text):
         if not self.collection:
