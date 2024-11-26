@@ -48,7 +48,7 @@ app = FastAPI(lifespan=lifespan)
 # CORS middleware configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://157.230.78.211"],
+    allow_origins=[os.getenv("ALLOW_ORIGINS_ADDRESS")],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
