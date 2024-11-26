@@ -109,8 +109,12 @@ async def upload_pdf(files: list[UploadFile] = File(...)):
 
             messages.append(f"{file.filename} erfolgreich hochgeladen")
 
-            indexer.start_index(file_location)
-            messages.append(f"Indexierung abgeschlossen für {file.filename} und in ChromaDB gespeichert.")
+            try:
+                indexer.start_index(file_location)
+                messages.append(f"Indexierung abgeschlossen für {file.filename} und in ChromaDB gespeichert.")
+            except Exception as e:
+                print(f"Failed to index file: {file.filename}. Error: {e}")
+                messages.append(f"Fehler bei der Indexierung von {file.filename}: {str(e)}")
         except Exception as e:
             traceback.print_exc()
             messages.append(f"Fehler bei der Indexierung von {file.filename}: {str(e)}")
