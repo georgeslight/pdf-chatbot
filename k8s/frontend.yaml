@@ -24,7 +24,7 @@ spec:
               protocol: TCP
           env:
             - name: REACT_APP_BACKEND_URL
-              value: "http:// 209.38.180.192/api" # ingress address
+              value: "http://209.38.180.192/api" # ingress address
       restartPolicy: Always
 
 ---
