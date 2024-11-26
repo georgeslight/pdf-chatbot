@@ -17,6 +17,7 @@ load_dotenv(override=True)
 
 openai.api_key = os.getenv("OPENAI_API_KEY")
 openai.api_type = os.getenv("OPENAI_API_TYPE", "openai")
+cors_origins = os.getenv("ALLOW_ORIGINS_ADDRESS")
 
 client = chromadb.HttpClient(host=os.getenv('CHROMA_HOST'), port=os.getenv('CHROMA_PORT'))  # ChromaDB service details
 
@@ -48,7 +49,7 @@ app = FastAPI(lifespan=lifespan)
 # CORS middleware configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[os.getenv("ALLOW_ORIGINS_ADDRESS")],
+    allow_origins=[cors_origins],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
