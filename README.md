@@ -1,86 +1,58 @@
-# Project Name
+# pdf-chatbot
 
-## Overview
+A RAG (retrieval-augmented generation) web app: upload PDFs, then chat with
+them. Answers are generated strictly from the uploaded documents — no outside
+knowledge.
 
-This project is a web application where users can upload PDF files. The uploaded PDFs are stored in ChromaDB. A chatbot, configured with OpenAI, allows users to ask questions primarily about the content of the uploaded PDFs, without using any external information.
+## How it works
 
-## Technologies Used
+1. **Upload** — PDFs are split page-wise into chunks with LangChain's
+   `PyPDFLoader`.
+2. **Index** — chunks are embedded with OpenAI embeddings and stored in ChromaDB
+   with per-page chunk IDs (`{file}_page_{n}`).
+3. **Ask** — the question is embedded, the most relevant chunks are retrieved
+   from ChromaDB, and OpenAI generates an answer constrained to that context.
 
-- **Frontend**: React, JavaScript, npm
-- **Backend**: Python, pip
-- **Deployment**: Kubernetes, Docker
-- **Database**: ChromaDB
-- **AI**: OpenAI
+## Stack
 
-## Project Structure
+- **Backend**: Python, FastAPI, LangChain, OpenAI API
+- **Vector store**: ChromaDB
+- **Frontend**: React
+- **Deployment**: Docker Compose or Kubernetes (`k8s/`: deployments + ingress)
 
-- `frontend/`: Contains the React frontend application.
-- `backend/`: Contains the Python backend application.
-- `k8s/`: Contains Kubernetes configuration files.
+## API
 
-## Getting Started
+| Method | Path              | Description                        |
+| ------ | ----------------- | ---------------------------------- |
+| POST   | `/upload-pdf`     | Upload and index one or more PDFs  |
+| POST   | `/ask`            | Ask a question about the documents |
+| GET    | `/list-documents` | List indexed documents             |
+| GET    | `/get_all`        | Dump all stored chunks             |
+| DELETE | `/delete-all`     | Clear the vector store             |
 
-### Prerequisites
+## Run
 
-- Node.js and npm
-- Python and pip
-- Docker
-- Kubernetes
+Requires an OpenAI API key in `backend/.env`:
 
-### Installation
+```
+OPENAI_API_KEY=sk-...
+```
 
-1. **Clone the repository**:
-    ```sh
-    git clone <repository-url>
-    cd <repository-directory>
-    ```
+With Docker:
 
-2. **Install frontend dependencies**:
-    ```sh
-    cd frontend
-    npm install
-    ```
+```sh
+docker compose up    # chromadb + backend + frontend
+```
 
-3. **Install backend dependencies**:
-    ```sh
-    cd ../backend
-    pip install -r requirements.txt
-    ```
+On a cluster:
 
-### Running the Application
+```sh
+kubectl apply -f k8s/
+```
 
-1. **Start the frontend**:
-    ```sh
-    cd frontend
-    npm start
-    ```
+Local development:
 
-2. **Start the backend**:
-    ```sh
-    cd ../backend
-    python app.py
-    ```
-
-### Kubernetes Deployment
-
-1. **Apply Kubernetes configurations**:
-    ```sh
-    kubectl apply -f k8s/
-    ```
-
-## Configuration
-
-- **Environment Variables**: Use a `.env` file to configure environment variables for both frontend and backend.
-- **Kubernetes Configurations**: Located in the `k8s/` directory.
-
-## Contributing
-
-1. Fork the repository.
-2. Create a new branch (`git checkout -b feature-branch`).
-3. Commit your changes (`git commit -m 'Add some feature'`).
-4. Push to the branch (`git push origin feature-branch`).
-5. Open a pull request.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+```sh
+cd backend && pip install -r requirements.txt && uvicorn main:app --reload
+cd frontend && npm install && npm start
+```
